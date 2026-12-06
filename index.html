@@ -1002,9 +1002,9 @@ const SLIDES = [
   { type:'cycle', anim:'zoom', stage:'الشرح (أنا أفعل)', strategy:'🔬 جرّبي بنفسك',
     title:'دورة الذكاء الاصطناعي: <span class="hl">إدخال ← معالجة ← إخراج</span> 🔁',
     examples:[
-      {q:'ما هو الطقس اليوم؟', p:'سؤال عن <b>الطقس</b> في <b>اليوم الحالي</b>', a:'الجو مشمس ودرجة الحرارة ٢٧ درجة مئوية ☀️'},
-      {q:'ذكّريني بالواجب الساعة السابعة', p:'طلب <b>تذكير</b> في <b>وقت محدد</b>', a:'تم! سأذكّركِ بالواجب الساعة السابعة مساءً ⏰'},
-      {q:'كم المسافة إلى مكة المكرمة؟', p:'سؤال عن <b>اتجاهات ومسافة</b>', a:'المسافة تقريبًا ٨٧٠ كيلومترًا بالسيارة من الرياض 🚗'}
+      {q:'ما هو الطقس اليوم؟', audio:'audio/cycle-weather.mp3', p:'سؤال عن <b>الطقس</b> في <b>اليوم الحالي</b>', a:'الجو مشمس ودرجة الحرارة ٢٧ درجة مئوية ☀️'},
+      {q:'ذكّريني بالواجب الساعة السابعة', audio:'audio/cycle-reminder.mp3', p:'طلب <b>تذكير</b> في <b>وقت محدد</b>', a:'تم! سأذكّركِ بالواجب الساعة السابعة مساءً ⏰'},
+      {q:'كم المسافة إلى مكة المكرمة؟', audio:'audio/cycle-distance.mp3', p:'سؤال عن <b>اتجاهات ومسافة</b>', a:'المسافة تقريبًا ٨٧٠ كيلومترًا بالسيارة من الرياض 🚗'}
     ],
     discuss:'هل يمكنكِ التفكير في تطبيق آخر يستقبل البيانات، ويعالجها، ثم يقوم بإخراجها؟',
     notes:'اختاري سؤالًا ثم «▶ اسألي المساعد» وتابعي المراحل الثلاث وهي تضيء. لاحظي عدّاد الزمن: التنبؤ أقل من ثانية! ثم ناقشي سؤال الكتاب (ص 163): خرائط جوجل، الترجمة، فتح الجوال بالوجه…' },
@@ -1065,10 +1065,10 @@ const SLIDES = [
     warn:'💡 يفهم اللغة الطبيعية اليومية، وليس فقط الأوامر مثل «تشغيل» أو «إيقاف».',
     speak:true,
     qa:[
-      {q:'☀️ ما الطقس اليوم؟', a:'اليوم مشمس ودرجة الحرارة ٢٧ درجة مئوية.'},
-      {q:'⏰ اضبط تذكيرًا', a:'تم! سأذكّركِ بمراجعة الدرس الساعة الثامنة مساءً.'},
-      {q:'🗺️ كيف أصل للمكتبة؟', a:'اتجهي شمالًا ثم انعطفي يمينًا عند الإشارة الثانية، والمكتبة على يساركِ.'},
-      {q:'🇸🇦 ما رؤية 2030؟', a:'رؤية المملكة العربية السعودية 2030: مجتمع حيوي، واقتصاد مزدهر، ووطن طموح.'}
+      {q:'☀️ ما الطقس اليوم؟', audio:'audio/assistant-weather.mp3', a:'اليوم مشمس ودرجة الحرارة ٢٧ درجة مئوية.'},
+      {q:'⏰ اضبط تذكيرًا', audio:'audio/assistant-reminder.mp3', a:'تم! سأذكّركِ بمراجعة الدرس الساعة الثامنة مساءً.'},
+      {q:'🗺️ كيف أصل للمكتبة؟', audio:'audio/assistant-library.mp3', a:'اتجهي شمالًا ثم انعطفي يمينًا عند الإشارة الثانية، والمكتبة على يساركِ.'},
+      {q:'🇸🇦 ما رؤية 2030؟', audio:'audio/assistant-vision.mp3', a:'رؤية المملكة العربية السعودية 2030: مجتمع حيوي، واقتصاد مزدهر، ووطن طموح.'}
     ],
     notes:'(الكتاب ص 164) اضغطي سؤالًا جاهزًا فيرد المساعد كتابةً وصوتًا (تحويل النص إلى كلام). اسألي: «برأيكِ، كيف يستطيع المساعد الصوتي فهم صوتكِ؟» واربطي بالتقنيات الثلاث في البطاقات.' },
 
@@ -1616,10 +1616,14 @@ const T = {
     init:(el,s,ctx)=>{
       const chat=$('.pchat',el), mic=$('.pmic',el); let busy=false, rec=null;
       const bub=(t,cls)=>{ const b=document.createElement('div'); b.className='bub '+cls; b.textContent=t; chat.appendChild(b); while(chat.children.length>6) chat.firstChild.remove(); return b; };
-      const ask=(q,a)=>{ if(busy) return; busy=true; bub(q,'me'); Sound.pop();
+      /* ردود الأسئلة الجاهزة بأصوات ElevenLabs (وإن تعذّر تشغيلها نستخدم نطق المتصفح) */
+      const clips=s.qa.map(x=>{ if(!x.audio) return null; const a=new Audio(x.audio); a.preload='auto'; return a; });
+      const stopAll=()=>{ clips.forEach(a=>{ if(a){ a.pause(); a.currentTime=0; } }); 'speechSynthesis' in window && speechSynthesis.cancel(); };
+      const ask=(q,a,clip)=>{ if(busy) return; busy=true; bub(q,'me'); Sound.pop(); stopAll();
         const t=bub('• • •','ai typing');
-        setTimeout(()=>{ t.className='bub ai'; t.textContent=a; Sound.pop(); busy=false; if(s.speak) say(a); },900); };   // رد مكتوب (وصوتي إذا speak:true)
-      $$('.pq button',el).forEach(b=>b.onclick=()=>{ const x=s.qa[+b.dataset.i]; ask(x.q.replace(/^\S+\s/,''), x.a); });
+        setTimeout(()=>{ t.className='bub ai'; t.textContent=a; Sound.pop(); busy=false;
+          if(s.speak){ if(clip) clip.play().catch(()=>say(a)); else say(a); } },900); };   // رد مكتوب (وصوتي إذا speak:true)
+      $$('.pq button',el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, x=s.qa[i]; ask(x.q.replace(/^\S+\s/,''), x.a, clips[i]); });
       mic.onclick=()=>{
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
         if(!SR){ toast('الميكروفون يعمل في Chrome — جرّبي الأسئلة الجاهزة 👇',3000); return; }
@@ -1631,7 +1635,7 @@ const T = {
         rec.onend=()=>{ mic.classList.remove('on'); rec=null; if(said) ask(said, `سمعتُكِ تقولين: «${said}». أنا مساعد تجريبي، جرّبي الأسئلة الجاهزة!`); };
         rec.start();
       };
-      ctx.onLeave.push(()=>{ rec&&rec.stop(); });
+      ctx.onLeave.push(()=>{ rec&&rec.stop(); stopAll(); });
     }
   },
 
@@ -2178,14 +2182,18 @@ const T = {
       <div class="disc st">💬 <b>المناقشة:</b> ${s.discuss}</div></div>`,
     init:(el,s,ctx)=>{
       let cur=0, tm=[]; const nodes=$$('.cy-node',el), outs=$$('.cy-out',el), go=$('.cy-go',el), tEl=$('.cy-time b',el);
-      const reset=()=>{ tm.forEach(clearTimeout); tm=[]; nodes.forEach(n=>n.classList.remove('on','done')); outs.forEach(o=>o.innerHTML=''); tEl.textContent='0.00'; go.disabled=false; };
+      /* ردود المساعد بأصوات ElevenLabs (وإن تعذّر تشغيلها نستخدم نطق المتصفح) */
+      const clips=s.examples.map(x=>{ if(!x.audio) return null; const a=new Audio(x.audio); a.preload='auto'; return a; });
+      const stopAll=()=>clips.forEach(a=>{ if(a){ a.pause(); a.currentTime=0; } });
+      const speak=k=>{ const a=clips[k], x=s.examples[k]; if(a) a.play().catch(()=>say(x.a)); else say(x.a); };
+      const reset=()=>{ tm.forEach(clearTimeout); tm=[]; stopAll(); nodes.forEach(n=>n.classList.remove('on','done')); outs.forEach(o=>o.innerHTML=''); tEl.textContent='0.00'; go.disabled=false; };
       $$('.cy-pick',el).forEach(b=>b.onclick=()=>{ $$('.cy-pick',el).forEach(x=>x.classList.remove('on')); b.classList.add('on'); cur=+b.dataset.i; reset(); Sound.pop(); });
       const step=(k,html,at)=>tm.push(setTimeout(()=>{ nodes.forEach((n,j)=>{ n.classList.toggle('on',j===k); if(j<k) n.classList.add('done'); }); outs[k].innerHTML=html; Sound.pop(); },at));
       go.onclick=()=>{ reset(); go.disabled=true; const x=s.examples[cur];
         step(0,`<div class="cy-wave"><span></span><span></span><span></span><span></span><span></span></div>«${x.q}»`,100);
         step(1,`<div>🎙️ ← ✍️ <b>نص</b></div><div>🧠 ${x.p}</div>`,1500);
         step(2,`«${x.a}»`,2900);
-        tm.push(setTimeout(()=>{ nodes[2].classList.add('done'); tEl.textContent=(0.55+Math.random()*.35).toFixed(2); say(x.a); celebrate(); go.disabled=false; go.textContent='↺ اسألي مرة أخرى'; },3200));
+        tm.push(setTimeout(()=>{ nodes[2].classList.add('done'); tEl.textContent=(0.55+Math.random()*.35).toFixed(2); speak(cur); celebrate(); go.disabled=false; go.textContent='↺ اسألي مرة أخرى'; },3200));
       };
       ctx.onLeave.push(()=>{ reset(); speechSynthesis&&speechSynthesis.cancel(); });
     }
