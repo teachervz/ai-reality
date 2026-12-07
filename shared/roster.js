@@ -19,6 +19,7 @@ const Roster = (() => {
     m: { p: 'حاضر', a: 'غائب', l: 'متأخر', stu: 'الطالب', none: 'طلاب', them: 'أضيفيهم', abs: 'الغائبون', late: 'المتأخرون', who: 'من سيجيب الآن؟', one: 'طالب حاضر', zero: 'لا يوجد طلاب حاضرون' }
   };
   let T = G.f;
+  const DEFAULTS = {};   // { 'الصف': { 'الشعبة': ['اسم', ...] } } — عبر Roster.defaults()
 
   /* { 'الثاني متوسط أ': ['اسم', ...] } — شعب صف الدرس، أو كل الشعب إن لم يوجد صف بهذا الاسم */
   function load(grade) {
@@ -27,6 +28,11 @@ const Roster = (() => {
     const grades = db && Array.isArray(db.grades) ? db.grades : [];
     const mine = grades.filter(g => g.name === grade);
     const out = {};
+    /* أسماء مدمجة في الدرس: تُستخدم إذا لم يوجد هذا الصف في لوحة الإدارة */
+    if (!mine.length && DEFAULTS[grade]) {
+      Object.entries(DEFAULTS[grade]).forEach(([sec, list]) => { out[`${grade} ${sec}`] = list.slice(); });
+      return out;
+    }
     (mine.length ? mine : grades).forEach(g => (g.sections || []).forEach(s => {
       out[`${g.name} ${s.name}`] = (s.students || []).map(st => st.name);
     }));
@@ -90,7 +96,7 @@ const Roster = (() => {
   #rsDraw .card{background:#fff;border-radius:3vmin;padding:4vmin 5vmin;width:min(80vw,120vmin);text-align:center;box-shadow:0 4vmin 10vmin rgba(0,0,0,.4);color:#2b1558}
   #rsDraw h3{font-size:4vmin;margin:0}
   #rsDraw .info{font-size:2.4vmin;color:#6b5a93;margin-top:1vmin}
-  #rsDraw .name{font-size:9vmin;font-weight:900;min-height:14vmin;display:grid;place-items:center;margin:3vmin 0;border-radius:2.5vmin;background:#f7f3ff;transition:color .2s,background .2s}
+  #rsDraw .name{font-size:7vmin;line-height:1.3;padding:1vmin 2vmin;font-weight:900;min-height:14vmin;display:grid;place-items:center;margin:3vmin 0;border-radius:2.5vmin;background:#f7f3ff;transition:color .2s,background .2s}
   #rsDraw .name.win{color:#7048e8;background:#fff6cc}
   #rsDraw .picked{display:flex;flex-wrap:wrap;gap:1vmin;justify-content:center;min-height:4vmin;margin-bottom:2.5vmin}
   #rsDraw .picked span{background:#efe9ff;border-radius:99px;padding:.4vmin 1.8vmin;font-size:2.2vmin;font-weight:700}
@@ -228,6 +234,7 @@ const Roster = (() => {
   watch(() => { if (!st.grade) return; const keep = st.cur; useGrade(st.grade); if (st.classes[keep]) { st.cur = keep; loadAtt(); } draw.picked = []; hosts.forEach(paint); changed(); });
 
   return {
+    defaults: (grade, sections) => { DEFAULTS[grade] = sections; },
     KEY, load, watch, attendance, boys: () => { T = G.m; }, draw, drawButton, use: useGrade, select,
     current: () => st.cur, sections: () => Object.keys(st.classes), present: () => draw.avail(),
     onChange: fn => listeners.push(fn), customDraw: fn => { opener = fn; }
