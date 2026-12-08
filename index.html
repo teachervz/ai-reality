@@ -525,6 +525,20 @@ body.idle #hint{opacity:0}
 .opt.correct{background:var(--mint-l);border-color:var(--mint);box-shadow:0 8px 0 #6EE7B7;animation:pop .5s both}
 .opt.wrong{background:var(--rose-l);border-color:var(--rose);box-shadow:0 8px 0 #FDA4AF;opacity:.6}
 .opts.solved .opt:not(.correct){opacity:.4;pointer-events:none}
+.fq-top{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.fq-dots{display:flex;gap:10px;flex:1}
+.fq-dots span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;background:#fff;color:var(--p3);border:3px solid var(--p4);cursor:pointer}
+.fq-dots span.cur{border-color:var(--p);box-shadow:0 0 0 5px var(--p5)}
+.fq-dots span.ok{background:var(--mint);border-color:var(--mint);color:#fff}
+.fq-dots span.no{background:var(--rose);border-color:var(--rose);color:#fff}
+.fq-score{font-size:34px;font-weight:900;background:#fff;color:var(--ink);border-radius:999px;padding:6px 26px}
+.fq .qcard{font-size:40px;padding:22px 34px;margin-bottom:22px}
+.fq .opt{font-size:34px;padding:14px 24px}
+.fq .opt .oi{width:68px;height:68px;font-size:40px}
+.fq-res{text-align:center;background:#fff;border-radius:36px;padding:40px;color:var(--ink)}
+.fq-res .big{font-size:150px;font-weight:900;color:var(--p);line-height:1}
+.fq-res .pct{font-size:56px;font-weight:900;color:var(--amber)}
+.fq-res p{font-size:46px;font-weight:800;margin:16px 0 0}
 .fb{margin-top:26px;font-size:40px;font-weight:900;text-align:center;min-height:64px}
 .fb .good{color:#059669}.fb .bad{color:var(--p)}
 .fb small{display:block;font-size:29px;font-weight:700;color:var(--muted);margin-top:6px}
@@ -935,7 +949,7 @@ const SLIDES = [
 
   /* 1) الشريحة الافتتاحية */
   { type:'title', anim:'zoom',
-    notes:'اضغطي زر «استمعي» لينطق الحاسب رسالة الترحيب بصوته (تحويل النص إلى كلام) — وهي إحدى تقنيات درس اليوم! اسألي: «من الذي تكلّم؟ وكيف؟».' },
+    notes:'رحّبي بالطالبات وقدّمي عنوان الدرس: كيف يسمعنا المساعد الصوتي ويفهمنا ويردّ علينا؟' },
 
   /* 2) مراجعة: برمجة التطبيق */
   { type:'loopSort', anim:'slide', stage:'مراجعة الدرس السابق', strategy:'🧩 صنّفي وتذكّري',
@@ -1311,6 +1325,37 @@ const SLIDES = [
     ],
     notes:'نشاط ختامي عملي (10 دقائق): كل طالبة تكمل المساعد الذي بنته سابقًا على جهازها. ابدئي المؤقت، واضغطي «✅ أنجزت» عند إنجاز أغلب الطالبات للمهمة، و«💡 تلميح» لمن تحتاج مساعدة. المهام متدرجة: الأساسي للجميع، والمتقدم والمبدعة للمتميزات. اختمي باستعراض مساعد طالبتين أمام الصف.' },
 
+  /* ➕ التقويم الختامي: أسئلة متتالية */
+  { type:'finalquiz', anim:'zoom', stage:'التقويم الختامي', strategy:'📝 اختبري نفسكِ',
+    title:'التقويم الختامي 📝',
+    questions:[
+      { q:'ما وظيفة <b>التعرّف على الكلام</b> في المساعد الصوتي؟',
+        options:[ {i:'💭',t:'فهم مشاعر المتحدثة'}, {i:'🎙️',t:'تحويل الكلام المنطوق إلى نص'}, {i:'🌐',t:'ترجمة النص إلى لغة أخرى'}, {i:'🔊',t:'نطق الرد بصوت مسموع'} ],
+        answer:1, explain:'التعرّف على الكلام يستمع للغة المنطوقة ويحوّلها إلى نص مكتوب.' },
+      { q:'<b>معالجة اللغة الطبيعية (NLP)</b> تساعد الحاسب على..',
+        options:[ {i:'🧠',t:'فهم معنى ما نقوله أو نكتبه'}, {i:'💾',t:'حفظ الملفات الصوتية'}, {i:'📶',t:'الاتصال بالإنترنت'}, {i:'🖥️',t:'تشغيل الشاشة'} ],
+        answer:0, explain:'NLP تفهم معنى الجمل والأسئلة والعواطف.' },
+      { q:'ما الترتيب الصحيح لـ<b>دورة الذكاء الاصطناعي</b> في التفاعل الصوتي؟',
+        options:[ {i:'1️⃣',t:'المعالجة ← الإدخال ← الإخراج'}, {i:'2️⃣',t:'الإخراج ← المعالجة ← الإدخال'}, {i:'3️⃣',t:'الإدخال ← المعالجة ← الإخراج'}, {i:'4️⃣',t:'الإدخال ← الإخراج ← المعالجة'} ],
+        answer:2, explain:'نتكلم (إدخال)، فيفهم ويبحث (معالجة)، ثم يردّ علينا (إخراج).. أحيانًا في أقل من ثانية.' },
+      { q:'كيف يتعلّم الحاسب في <b>تعلّم الآلة</b>؟',
+        options:[ {i:'📝',t:'يكتب له المبرمج كل قاعدة بدقة'}, {i:'🎲',t:'بالتخمين العشوائي'}, {i:'📚',t:'من البيانات والتجربة والتعرّف على الأنماط'}, {i:'🔌',t:'لا يحتاج إلى بيانات'} ],
+        answer:2, explain:'تعلّم الآلة يتعرّف على الأنماط من أمثلة كثيرة ثم يتنبأ.' },
+      { q:'قلتِ لمساعدكِ «ما الطقس اليوم؟».. أيّ تقنية <b>تفهم</b> أنكِ تسألين عن الطقس؟',
+        options:[ {i:'🎙️',t:'التعرّف على الكلام'}, {i:'💬',t:'معالجة اللغة الطبيعية'}, {i:'🔊',t:'تحويل النص إلى كلام'}, {i:'📷',t:'الكاميرا'} ],
+        answer:1, explain:'التعرّف على الكلام يحوّل الصوت إلى نص، أما فهم المعنى فهو عمل NLP.' },
+      { q:'يطلب المساعد إذنكِ قبل جمع صوتكِ وموقعكِ.. هذا مبدأ:',
+        options:[ {i:'🌍',t:'الشمولية'}, {i:'🔒',t:'الخصوصية'}, {i:'⚡',t:'السرعة'}, {i:'⚖️',t:'المساءلة'} ],
+        answer:1, explain:'الخصوصية: حماية بياناتنا وعدم جمعها دون إذن.. وهي من الأمانة.' },
+      { q:'إذا أخطأ نظام ذكاء اصطناعي، فمن المسؤول؟',
+        options:[ {i:'🏢',t:'الشركة وحدها'}, {i:'👤',t:'المستخدم وحده'}, {i:'🤝',t:'الشركات والمطوّرون والمستخدمون معًا'}, {i:'🤖',t:'لا أحد، فهو آلة'} ],
+        answer:2, explain:'مبدأ المساءلة: كلٌّ مسؤول عن دوره في بناء النظام واستخدامه.' },
+      { q:'لماذا يخطئ المساعد الصوتي أحيانًا في فهم كلامنا؟',
+        options:[ {i:'🗣️',t:'اختلاف اللهجة والسياق وتعدّد المعاني'}, {i:'🔋',t:'لأن البطارية ضعيفة دائمًا'}, {i:'🙈',t:'لأنه لا يسمع الأصوات أبدًا'}, {i:'🎨',t:'بسبب لون الجوال'} ],
+        answer:0, explain:'اللغة البشرية معقدة: اللهجات والسياق والسخرية والعواطف تجعل الفهم صعبًا على الآلة.' }
+    ],
+    notes:'استخدمي زر «🎯 من تجيب؟» لاختيار طالبة لكل سؤال. تجيب بالضغط على الخيار أو بالأرقام 1–4، وعند الإجابة الصحيحة ينتقل تلقائيًا للسؤال التالي بعد ثانيتين. تظهر النتيجة النهائية بعد آخر سؤال (المحاولة الأولى فقط تُحسب).' },
+
   /* 28) تذكرة الخروج */
   { type:'exit', anim:'fade', stage:'التقويم الختامي', strategy:'🎫 تذكرة الخروج',
     title:'تذكرة الخروج 🎫 (3 – 2 – 1)',
@@ -1323,18 +1368,20 @@ const SLIDES = [
     notes:'اطلبي من الطالبات رفع أيديهن لكل مستوى فهم، واضغطي الزر لعدّهن (التقييم الذاتي).' },
 
   /* ➕ مشاركة ولي الأمر */
-  { skip:true, /* ⏭️ العملي: الحصة القادمة */ type:'parent', anim:'slide', stage:'مشاركة ولي الأمر', strategy:'👨‍👩‍👧 شراكة الأسرة',
+  { type:'parent', anim:'slide', stage:'مشاركة ولي الأمر', strategy:'👨‍👩‍👧 شراكة الأسرة',
     title:'مساعدي.. <span class="hl">في بيتنا</span> 👨‍👩‍👧',
     steps:[
-      {i:'📲', c:'#0EA5E9', t:'اعرضي مساعدكِ', d:'شغّلي مساعدكِ الصوتي على جوالكِ أمام أسرتكِ واشرحي كيف بنيتِه.'},
-      {i:'🎙️', c:'#7C3AED', t:'دعي ولي أمركِ يسأله', d:'يسأل المساعد سؤالًا بصوته.. هل فهمه؟ وهل كان الرد صحيحًا؟'},
+      {i:'📲', c:'#0EA5E9', t:'اشرحي لأسرتكِ', d:'كيف يعمل المساعد الصوتي؟ دورة الإدخال ← المعالجة ← الإخراج، والفرق بين التعرّف على الكلام وفهم المعنى.'},
+      {i:'🎙️', c:'#7C3AED', t:'جرّبوا معًا', d:'يسأل ولي أمركِ مساعد الجوال (مثل Siri أو مساعد Google) سؤالًا بصوته.. هل فهمه؟ وهل كان الرد صحيحًا؟'},
       {i:'💬', c:'#EC4899', t:'تحاورا عن الخصوصية', d:'ما البيانات التي يجمعها المساعد؟ وكيف نحمي معلومات أسرتنا؟'},
-      {i:'✍️', c:'#059669', t:'دوّني رأيه', d:'اكتبي رأي ولي أمركِ واقتراحه لتحسين المساعد، وشاركيه في الحصة القادمة.'}
+      {i:'✍️', c:'#059669', t:'دوّني رأيه', d:'اكتبي رأي ولي أمركِ: ما المساعد الذي يتمنى أن تبنيه؟ وشاركيه في الحصة القادمة.'}
     ],
     parentQs:['How are you?','What is your name?','Saudi Vision 2030'],
-    message:'وليّ أمر الطالبة الكريم/ة، السلام عليكم ورحمة الله.. تعلّمت ابنتكم اليوم كيف يعمل الذكاء الاصطناعي، وبنت <b>مساعدًا صوتيًا</b> بنفسها في MIT App Inventor 🤖. نرجو منكم: ① تجربة مساعدها وسؤاله سؤالًا بصوتكم. ② الحديث معها عن استخدام المساعدات الصوتية بأمان وحماية الخصوصية. ③ كتابة رأيكم أو اقتراحكم لتحسين المساعد. شاكرين تعاونكم 💜',
+    message:'وليّ أمر الطالبة الكريم/ة، السلام عليكم ورحمة الله.. تعلّمت ابنتكم اليوم كيف يعمل الذكاء الاصطناعي في <b>المساعدات الصوتية</b>: كيف تسمع كلامنا وتفهمه وتردّ علينا 🤖، وستبني مساعدًا صوتيًا بنفسها في الحصة القادمة. نرجو منكم: ① الاستماع لشرحها، وتجربة سؤال المساعد الصوتي في جوالكم بصوتكم. ② الحديث معها عن استخدام المساعدات الصوتية بأمان وحماية الخصوصية. ③ مشاركتها فكرة لمساعد تتمنون أن تبنيه. شاكرين تعاونكم 💜',
+    rateLabel:'تقييم ولي الأمر لشرح ابنته:',
+    audio:'audio/parent-message.mp3',
     safe:'🔒 تنبيه: لا تشاركي بيانات شخصية أو كلمات مرور مع أي مساعد صوتي.',
-    notes:'اشرحي الخطوات الأربع، ثم اضغطي «📋 نسخ الرسالة» لإرسالها لأولياء الأمور في مجموعة الصف أو عبر منصة مدرستي. يقيّم ولي الأمر المساعد بالنجوم ويكتب ملاحظاته، وتعرض الطالبات آراء أسرهن في الحصة القادمة (تعزيز الشراكة بين المدرسة والأسرة).' },
+    notes:'اشرحي الخطوات الأربع، ثم اضغطي «📋 نسخ الرسالة» لإرسالها لأولياء الأمور في مجموعة الصف أو عبر منصة مدرستي. يقيّم ولي الأمر شرح ابنته بالنجوم ويقترح فكرة مساعد، وتعرض الطالبات آراء أسرهن وأفكارهن في الحصة القادمة (قبل البناء العملي) (تعزيز الشراكة بين المدرسة والأسرة).' },
 
   /* 29) الختام */
   { type:'closing', anim:'zoom', stage:'الواجب والختام', strategy:'🚀 تحفيز',
@@ -1528,13 +1575,12 @@ const T = {
         <h1 class="st">${LESSON.title}</h1>
         <p class="sub st">${LESSON.subtitle}</p>
         <div class="meta st"><span>🏫 ${LESSON.school}</span><span>👩‍🏫 ${LESSON.teacher}</span><span>📅 ${new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}</span></div>
-        <button class="btn st say">🔊 استمعي.. الحاسب يرحّب بكنّ</button>
       </div>
       <div class="orbit-wrap st">
         <div class="orbit-ring">${['🎙️','💬','🧠','🔊','🌐','⛅','🏠','📱'].map((e,i)=>{const a=i/8*2*Math.PI;return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${e}</span>`}).join('')}</div>
         <div class="orbit-core"><span class="float">🤖</span></div>
       </div></div>`,
-    init:(el)=>{ $('.say',el).onclick=()=>say(LESSON.welcomeVoice); }
+    init:()=>{}
   },
 
   /* ---------- مراجعة المراقبة والتحكم: تصنيف مفتوح / مغلق ---------- */
@@ -1785,7 +1831,7 @@ const T = {
       <div class="par-card st">
         <h3>💌 رسالة إلى ولي الأمر</h3>
         <div class="par-msg">${s.message}<br><b>— ${LESSON.teacher}</b></div>
-        <div class="par-rate">تقييم ولي الأمر للمساعد: ${[1,2,3,4,5].map(k=>`<button data-k="${k}" title="${k}">⭐</button>`).join('')}</div>
+        <div class="par-rate">${s.rateLabel||'تقييم ولي الأمر للمساعد:'} ${[1,2,3,4,5].map(k=>`<button data-k="${k}" title="${k}">⭐</button>`).join('')}</div>
         <div class="par-btns"><button class="btn sm copy">📋 نسخ الرسالة</button><button class="btn sm soft listen">🔊 استمعي</button></div>
         <div class="par-safe">${s.safe}</div>
       </div></div></div>`,
@@ -1798,7 +1844,14 @@ const T = {
         function fallback(v){ const a=document.createElement('textarea'); a.value=v; a.style.position='fixed'; a.style.opacity='0';
           document.body.appendChild(a); a.select(); let r=false; try{ r=document.execCommand('copy'); }catch(e){} a.remove();
           r ? ok() : toast('تعذّر النسخ — حدّدي النص وانسخيه يدويًا',3000); } };
-      $('.listen',el).onclick=()=>say(plain());
+      /* 🔊 رسالة ولي الأمر مسجّلة بصوت Hala (ElevenLabs) — زر استمعي يشغّل/يوقف */
+      const voice=new Audio(s.audio||''); const lb=$('.listen',el), lbTxt=lb.textContent;
+      const stopV=()=>{ voice.pause(); voice.currentTime=0; lb.textContent=lbTxt; };
+      voice.onended=stopV;
+      lb.onclick=()=>{ if(!s.audio) return say(plain());
+        if(!voice.paused) return stopV();
+        voice.play().then(()=>{ lb.textContent='⏹️ إيقاف'; },()=>say(plain())); };
+      ctx.onLeave.push(stopV);
       const stars=$$('.par-rate button',el);
       stars.forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; stars.forEach(x=>x.classList.toggle('on', +x.dataset.k<=k)); Sound.pop(); if(k===5) celebrate(); });
       ctx.onLeave.push(()=>{ 'speechSynthesis' in window && speechSynthesis.cancel(); });
@@ -1956,6 +2009,47 @@ const T = {
       $$('.opt',el).forEach(b=>b.onclick=()=>pick(+b.dataset.i));
       $('.again',el).onclick=()=>{ $$('.opt',el).forEach(b=>b.classList.remove('correct','wrong')); box.classList.remove('solved'); fb.innerHTML=''; };
       ctx.keys=k=>{ const n=parseInt(k,10)||'١٢٣٤'.indexOf(k)+1; if(n>=1&&n<=s.options.length){ pick(n-1); return true; } };
+    }
+  },
+
+  /* ---------- 📝 التقويم الختامي: أسئلة متتالية مع النتيجة ---------- */
+  finalquiz:{
+    html:s=>`${head(s)}<div class="s-body fq">
+      <div class="fq-top st"><div class="fq-dots">${s.questions.map((q,i)=>`<span data-i="${i}">${i+1}</span>`).join('')}</div>
+        <span class="fq-score">⭐ 0 / ${s.questions.length}</span><button class="btn sm soft who">🎯 من تجيب؟</button></div>
+      <div class="fq-stage st"></div>
+      <div class="fb"></div>
+      <div class="qtools"><button class="btn sm soft restart">🔄 من البداية</button></div></div>`,
+    init:(el,s,ctx)=>{
+      const N=s.questions.length, stage=$('.fq-stage',el), fb=$('.fb',el), dots=$$('.fq-dots span',el);
+      let cur=0, score=0, res=[], tm=null;
+      const stopT=()=>{ clearTimeout(tm); tm=null; };
+      ctx.onLeave.push(stopT);
+      const upd=()=>{ $('.fq-score',el).textContent=`⭐ ${score} / ${N}`;
+        dots.forEach((d,i)=>{ d.className=(res[i]===true?'ok':res[i]===false?'no':'')+(i===cur?' cur':''); }); };
+      const show=i=>{ stopT(); cur=i; const q=s.questions[i]; fb.innerHTML='';
+        stage.innerHTML=`<div class="qcard"><span class="qnum">سؤال ${i+1} من ${N}</span>${q.q}</div>
+          <div class="opts">${q.options.map((o,k)=>`<button class="opt" data-i="${k}"><span class="oi">${o.i}</span><span>${o.t}</span><span class="ok">${k+1}</span></button>`).join('')}</div>`;
+        $$('.opt',stage).forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+        upd(); };
+      const pick=k=>{ const box=$('.opts',stage), b=box && $$('.opt',box)[k], q=s.questions[cur];
+        if(!b || box.classList.contains('solved') || b.classList.contains('wrong')) return;
+        if(k===q.answer){ if(res[cur]===undefined){ res[cur]=true; score++; }
+          b.classList.add('correct'); box.classList.add('solved'); Sound.success(); FX.claps(b);
+          fb.innerHTML=`<span class="good">أحسنتِ! 👏</span>${q.explain?`<small>💡 ${q.explain}</small>`:''}`;
+          const at=cur; tm=setTimeout(()=>{ if(cur===at) at<N-1 ? show(at+1) : result(); }, 2000); }
+        else { if(res[cur]===undefined) res[cur]=false; b.classList.add('wrong','shake'); setTimeout(()=>b.classList.remove('shake'),500); Sound.wrong();
+          fb.innerHTML='<span class="bad">حاولي مرة أخرى 💜</span>'; }
+        upd(); };
+      const result=()=>{ stopT(); cur=-1; upd(); const pct=Math.round(score/N*100);
+        const msg= pct>=85?'ممتاز! أنتنّ خبيرات في المساعدات الصوتية 🏆':pct>=60?'أحسنتنّ! مستوى رائع 🌟':'نراجع معًا ونتحسّن 💪';
+        stage.innerHTML=`<div class="fq-res"><div class="big">${score} / ${N}</div><div class="pct">${pct}%</div><p>${msg}</p></div>`;
+        fb.innerHTML=''; if(pct>=60) celebrate(); };
+      $('.restart',el).onclick=()=>{ score=0; res=[]; show(0); };
+      $('.who',el).onclick=()=>Roster.draw.show();
+      dots.forEach(d=>d.onclick=()=>show(+d.dataset.i));
+      ctx.keys=k=>{ if(cur<0) return; const n=parseInt(k,10)||'١٢٣٤'.indexOf(k)+1; if(n>=1&&n<=4){ pick(n-1); return true; } };
+      show(0);
     }
   },
 
